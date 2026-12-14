@@ -37,14 +37,15 @@ class Headers implements Iterator, Countable, TypeSafeGetter {
 	 */
 	public function asArray(bool $nested = false):array {
 		$array = [];
+		$nestedArray = [];
 
 		foreach($this->headerLines as $header) {
 			$name = $header->getName();
 			$nameLower = strtolower($name);
 
 			if($nested) {
-				$array[$name] ??= [];
-				$array[$name] = array_merge($array[$name], $header->getValues());
+				$nestedArray[$name] ??= [];
+				$nestedArray[$name] = array_merge($nestedArray[$name], $header->getValues());
 				continue;
 			}
 
@@ -66,7 +67,7 @@ class Headers implements Iterator, Countable, TypeSafeGetter {
 			}
 		}
 
-		return $array;
+		return $nested ? $nestedArray : $array;
 	}
 
 	/** @param array<string, string|array<int, string>> $headerArray */
