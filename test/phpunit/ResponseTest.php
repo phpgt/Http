@@ -218,7 +218,8 @@ class ResponseTest extends TestCase {
 	}
 
 	public function testAwaitBlob():void {
-		$blobString = random_bytes(32);
+		// Include CRLF, bare CR, LF, NUL and non-UTF-8 bytes deterministically.
+		$blobString = "\x00\xff\r\n\x80\r\x01\n";
 
 		$stream = new Stream();
 		$stream->write($blobString);

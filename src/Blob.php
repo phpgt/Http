@@ -23,7 +23,7 @@ class Blob implements Stringable {
 	) {
 		$this->name = "blob";
 		$this->type = $options["type"] ?? "";
-		$this->content = $this->loadIterable($blobParts);
+		$this->content = $this->loadIterable($blobParts, $options["endings"] ?? "transparent");
 	}
 
 	public function __toString():string {
@@ -47,15 +47,14 @@ class Blob implements Stringable {
 	}
 
 	/** @param iterable<string|ArrayBuffer|Blob> $input */
-	protected function loadIterable(iterable $input):string {
+	protected function loadIterable(iterable $input, string $endings = "transparent"):string {
 		$buffer = "";
 
 		foreach($input as $i) {
-			$i = str_replace(
-				["\n", "\r\n"],
-				PHP_EOL,
-				$i
-			);
+			if($endings === "native" && is_string($i)) {
+				$i = str_replace(["\r\n", "\r"], "\n", $i);
+				$i = str_replace("\n", PHP_EOL, $i);
+			}
 
 			$buffer .= $i;
 		}
